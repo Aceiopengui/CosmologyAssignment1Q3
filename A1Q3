@@ -1,0 +1,88 @@
+from scipy.integrate import quad
+import matplotlib.pyplot as plt
+ 
+import matplotlib as mpl
+import numpy as np
+ 
+mpl.rcParams['figure.dpi']=300
+ 
+OM=[0.3,0.3,1]
+OL=[0.7,0,0]
+#OK=[1-OM[0]-OL[0],1-OM[1]-OL[1],1-OM[2]-OL[2]]
+OK=[0,0.7,0]
+print(OK)
+#DL=(1+z)**2*DA
+ 
+H0=70
+ 
+c=1
+ 
+def integrand(x,OM,OL,OK):
+    return(1/(H0*np.sqrt(OM*(1+x)**3+OL+OK*(1+x)**2)))
+ 
+z=0
+iterations=1000
+factor=100/iterations
+plot1,plot2,plot3,xaxis=[],[],[],[]
+plot1da,plot2da,plot3da=[],[],[]
+plot1dl,plot2dl,plot3dl=[],[],[]
+while z<=iterations:
+    chi=quad(integrand,0,factor*z,args=(OM[0],OL[0],OK[0]))[0]
+    chi2=quad(integrand,0,factor*z,args=(OM[1],OL[1],OK[1]))[0]
+    chi3=quad(integrand,0,factor*z,args=(OM[2],OL[2],OK[2]))[0]
+    xaxis.append(factor*z)
+    plot1.append(chi)
+    plot2.append(chi2)
+    plot3.append(chi3)
+    Dmz=(1/(H0*np.sqrt(OK[1])))*np.sinh(H0*np.sqrt(OK[1])*chi)
+    plot1da.append(chi/(1+z))
+    plot2da.append(Dmz/(1+z))
+    plot3da.append(chi3/(1+z))
+ 
+    plot1dl.append(chi*(1+z))
+    plot2dl.append(Dmz*(1+z))
+    plot3dl.append(chi3*(1+z))
+    z=z+1
+ 
+ 
+logdl1=[np.log(x) for x in plot1dl]
+logdl2=[np.log(x) for x in plot2dl]
+logdl3=[np.log(x) for x in plot3dl]
+ 
+dif1=[a-b for a,b in zip(logdl1,logdl2)]
+dif2=[a-b for a,b in zip(logdl1,logdl3)]
+ 
+plt.loglog(xaxis,plot1,label="ΩM=0.3, ΩΛ=0.7, ΩK=0")
+plt.loglog(xaxis,plot2,label="ΩM=0.3, ΩΛ=0, ΩK=0.7")
+plt.loglog(xaxis,plot3,label="ΩM=1, ΩΛ=0, ΩK=0")
+plt.xlabel("z")
+plt.ylabel("X(z) (Mpc)")
+plt.title("z vs X(z) for different values of Ω constants")
+plt.legend(loc='best')
+plt.show()
+ 
+plt.loglog(xaxis,plot1da,label="ΩM=0.3, ΩΛ=0.7, ΩK=0")
+plt.loglog(xaxis,plot2da,label="ΩM=0.3, ΩΛ=0, ΩK=0.7")
+plt.loglog(xaxis,plot3da,label="ΩM=1, ΩΛ=0, ΩK=0")
+plt.xlabel("z")
+plt.ylabel("dA(z) (Mpc)")
+plt.title("z vs dA(z) for different values of Ω constants")
+plt.legend(loc='best')
+plt.show()
+ 
+plt.loglog(xaxis,plot1dl,label="ΩM=0.3, ΩΛ=0.7, ΩK=0")
+plt.loglog(xaxis,plot2dl,label="ΩM=0.3, ΩΛ=0, ΩK=0.7")
+plt.loglog(xaxis,plot3dl,label="ΩM=1, ΩΛ=0, ΩK=0")
+plt.xlabel("z")
+plt.ylabel("dL(z) (Mpc)")
+plt.title("z vs dL(z) for different values of Ω constants")
+plt.legend(loc='best')
+plt.show()
+ 
+plt.plot(xaxis,dif1,label="Log of difference between flat and open")
+plt.plot(xaxis,dif2,label="Log of difference between flat and Ωm=1")
+plt.xlabel("z")
+plt.ylabel("dL(Z) (Mpc)")
+plt.title("Differences in the quantity log(dL) between the flat LCDM model and the other two")
+plt.legend(loc='best')
+plt.show()
